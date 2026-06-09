@@ -90,7 +90,7 @@ agent = create_agent(
 # 消息列表中的第一条通常是 HumanMessage（用户消息）
 from langchain.messages import HumanMessage
 
-inputs = {"messages": [HumanMessage(content="杭州今天天气怎么样？")]}
+inputs = {"messages": [HumanMessage(content="杭州和北京今天温差多少度？")]}
 
 # invoke() 运行 Agent，返回最终状态
 result = agent.invoke(inputs)
@@ -98,8 +98,27 @@ result = agent.invoke(inputs)
 # 查看消息历史（包含 AI 的工具调用和工具返回结果）
 print("=== 完整消息历史 ===")
 for msg in result["messages"]:
-    print(f"[{msg.type}] {msg.content[:100]}")  # 截取前 100 字符
+    if msg.type == "tool":
+        print(f"[tool {msg.name}] {msg.content}")
+    else:
+        print(f"[{msg.type}] {msg.content[:120]}")
 
 print("\n=== 最终回复 ===")
 # 最后一条 AI 消息就是最终答案
 print(result["messages"][-1].content)
+
+
+# 异步运行 Agent
+import asyncio
+from langchain.messages import HumanMessage
+
+
+async def main():
+    # ainvoke() 是 invoke() 的异步版本
+    inputs = {"messages": [HumanMessage(content="杭州天气怎么样？")]}
+    result = await agent.ainvoke(inputs)
+    print(result["messages"][-1].content)
+
+
+# 运行异步函数
+asyncio.run(main())
